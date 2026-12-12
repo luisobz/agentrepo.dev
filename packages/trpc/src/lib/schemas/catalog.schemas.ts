@@ -322,6 +322,7 @@ const blogPostBaseSchema = z.object({
   excerpt: z.string().trim().max(500).nullable(),
   content: z.string().min(1, 'Markdown content is required'),
   isPublished: z.boolean(),
+  publishedAt: z.coerce.date().nullable().optional(),
   headerImageUrl: z.url().max(500).nullable(),
 });
 
@@ -329,6 +330,7 @@ export const createBlogPostSchema = blogPostBaseSchema.extend({
   relatedLinks: relatedLinksSchema.default([]),
   excerpt: blogPostBaseSchema.shape.excerpt.default(null),
   isPublished: z.boolean().default(false),
+  publishedAt: z.coerce.date().nullable().default(null),
   headerImageUrl: blogPostBaseSchema.shape.headerImageUrl.default(null),
 });
 

@@ -2,6 +2,7 @@ export interface ContentRecord {
   id: string;
   slug: string;
   isPublished: boolean;
+  publishedAt?: Date | null;
 }
 
 export type ContentOrderField = 'createdAt' | 'updatedAt';

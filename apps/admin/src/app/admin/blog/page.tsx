@@ -96,7 +96,12 @@ export default function BlogPostsPage() {
           },
           {
             header: 'Status',
-            render: (post) => <PublishedBadge isPublished={post.isPublished} />,
+            render: (post) => (
+              <PublishedBadge
+                isPublished={post.isPublished}
+                publishedAt={post.publishedAt}
+              />
+            ),
           },
           {
             header: 'Updated',

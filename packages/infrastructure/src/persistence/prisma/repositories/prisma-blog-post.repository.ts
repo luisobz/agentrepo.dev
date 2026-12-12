@@ -17,8 +17,24 @@ export class PrismaBlogPostRepository implements BlogPostRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async list(params: ListContentParams): Promise<Paginated<BlogPost>> {
+    const andFilters: Prisma.BlogPostWhereInput[] = [];
+    if (params.publishedOnly) {
+      andFilters.push({
+        isPublished: true,
+        OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }],
+      });
+    }
+    if (params.search) {
+      andFilters.push({
+        OR: [
+          { title: { contains: params.search, mode: 'insensitive' } },
+          { slug: { contains: params.search, mode: 'insensitive' } },
+          { excerpt: { contains: params.search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
     const where: Prisma.BlogPostWhereInput = {
-      ...(params.publishedOnly ? { isPublished: true } : {}),
       ...(params.unpublishedOnly ? { isPublished: false } : {}),
       ...(params.pendingReviewOnly ? { isPublished: false } : {}),
       ...(params.authorId
@@ -26,15 +42,7 @@ export class PrismaBlogPostRepository implements BlogPostRepository {
         : params.pendingReviewOnly
           ? { authorId: { not: null } }
           : {}),
-      ...(params.search
-        ? {
-            OR: [
-              { title: { contains: params.search, mode: 'insensitive' } },
-              { slug: { contains: params.search, mode: 'insensitive' } },
-              { excerpt: { contains: params.search, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
+      ...(andFilters.length > 0 ? { AND: andFilters } : {}),
     };
 
     const [items, total] = await Promise.all([

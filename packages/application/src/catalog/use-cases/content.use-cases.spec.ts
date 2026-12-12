@@ -19,6 +19,7 @@ interface FakeModel {
   slug: string;
   title: string;
   isPublished: boolean;
+  publishedAt?: Date | null;
 }
 
 type FakeCreate = Omit<FakeModel, 'id'>;
@@ -31,7 +32,7 @@ class InMemoryContentRepository
 
   async list(params: ListContentParams): Promise<Paginated<FakeModel>> {
     const filtered = this.rows.filter(
-      (row) => !params.publishedOnly || row.isPublished
+      (row) => !params.publishedOnly || row.isPublished,
     );
     const start = (params.page - 1) * params.pageSize;
     return {
@@ -119,7 +120,7 @@ describe('content use cases', () => {
       const useCase = new GetContentById(repository, 'Fake');
 
       await expect(useCase.execute('missing')).rejects.toBeInstanceOf(
-        EntityNotFoundError
+        EntityNotFoundError,
       );
     });
   });
@@ -137,7 +138,21 @@ describe('content use cases', () => {
       const useCase = new GetPublishedContentBySlug(repository, 'Fake');
 
       await expect(useCase.execute('draft-row')).rejects.toBeInstanceOf(
-        EntityNotFoundError
+        EntityNotFoundError,
+      );
+    });
+
+    it('hides future-scheduled entities behind EntityNotFoundError', async () => {
+      await repository.create({
+        slug: 'scheduled-row',
+        title: 'Scheduled',
+        isPublished: true,
+        publishedAt: new Date(Date.now() + 60_000),
+      });
+      const useCase = new GetPublishedContentBySlug(repository, 'Fake');
+
+      await expect(useCase.execute('scheduled-row')).rejects.toBeInstanceOf(
+        EntityNotFoundError,
       );
     });
   });
@@ -160,7 +175,11 @@ describe('content use cases', () => {
       const useCase = new CreateContent(repository, 'Fake');
 
       await expect(
-        useCase.execute({ slug: 'published-row', title: 'Dup', isPublished: false })
+        useCase.execute({
+          slug: 'published-row',
+          title: 'Dup',
+          isPublished: false,
+        }),
       ).rejects.toBeInstanceOf(SlugAlreadyInUseError);
     });
   });
@@ -182,7 +201,7 @@ describe('content use cases', () => {
       const useCase = new UpdateContent(repository, 'Fake');
 
       await expect(
-        useCase.execute({ id: 'id-1', data: { slug: 'published-row' } })
+        useCase.execute({ id: 'id-1', data: { slug: 'published-row' } }),
       ).resolves.toMatchObject({ slug: 'published-row' });
     });
 
@@ -190,7 +209,7 @@ describe('content use cases', () => {
       const useCase = new UpdateContent(repository, 'Fake');
 
       await expect(
-        useCase.execute({ id: 'id-2', data: { slug: 'published-row' } })
+        useCase.execute({ id: 'id-2', data: { slug: 'published-row' } }),
       ).rejects.toBeInstanceOf(SlugAlreadyInUseError);
     });
 
@@ -198,7 +217,7 @@ describe('content use cases', () => {
       const useCase = new UpdateContent(repository, 'Fake');
 
       await expect(
-        useCase.execute({ id: 'missing', data: { title: 'X' } })
+        useCase.execute({ id: 'missing', data: { title: 'X' } }),
       ).rejects.toBeInstanceOf(EntityNotFoundError);
     });
   });
@@ -216,7 +235,7 @@ describe('content use cases', () => {
       const useCase = new DeleteContent(repository, 'Fake');
 
       await expect(useCase.execute('missing')).rejects.toBeInstanceOf(
-        EntityNotFoundError
+        EntityNotFoundError,
       );
     });
   });

@@ -32,3 +32,29 @@ it('preserves a stored summary on unrelated updates and clears it only explicitl
   await repository.update('post', { lazyRead: null });
   expect(update.mock.calls[1][0].data).toHaveProperty('lazyRead');
 });
+
+it('filters out future-scheduled posts when listing published posts only', async () => {
+  const findMany = vi.fn(async () => []);
+  const count = vi.fn(async () => 0);
+  const repository = new PrismaBlogPostRepository({
+    blogPost: { findMany, count },
+  } as unknown as PrismaClient);
+
+  await repository.list({ page: 1, pageSize: 20, publishedOnly: true });
+
+  expect(findMany).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: {
+        AND: [
+          {
+            isPublished: true,
+            OR: [
+              { publishedAt: null },
+              { publishedAt: { lte: expect.any(Date) } },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+});

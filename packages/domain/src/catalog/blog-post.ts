@@ -13,9 +13,36 @@ export interface BlogPost extends LocalizedContent {
   excerpt: string | null;
   content: string;
   isPublished: boolean;
+  publishedAt?: Date | null;
   headerImageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export function isBlogPostPublic(
+  post: Pick<BlogPost, 'isPublished' | 'publishedAt'>,
+  now: Date = new Date(),
+): boolean {
+  return (
+    post.isPublished &&
+    (!post.publishedAt || post.publishedAt.getTime() <= now.getTime())
+  );
+}
+
+export function isBlogPostScheduled(
+  post: Pick<BlogPost, 'isPublished' | 'publishedAt'>,
+  now: Date = new Date(),
+): boolean {
+  return (
+    post.isPublished &&
+    Boolean(post.publishedAt && post.publishedAt.getTime() > now.getTime())
+  );
+}
+
+export function blogPostDisplayDate(
+  post: Pick<BlogPost, 'publishedAt' | 'createdAt'>,
+): Date {
+  return post.publishedAt ?? post.createdAt;
 }
 
 export function localizeBlogPost<

@@ -64,7 +64,7 @@ export class PrismaGlobalSearchRepository implements GlobalSearchRepository {
       `),
       this.prisma.$queryRaw<PostHitRow[]>(Prisma.sql`
         SELECT "id", "slug", ${translated('title')} AS "title", ${translated('excerpt')} AS "excerpt" FROM "BlogPost"
-        WHERE "isPublished" = true AND ${match('BlogPost')}
+        WHERE "isPublished" = true AND ("publishedAt" IS NULL OR "publishedAt" <= NOW()) AND ${match('BlogPost')}
         ORDER BY "updatedAt" DESC LIMIT ${limitPerType}
       `),
     ]);

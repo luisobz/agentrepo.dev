@@ -14,7 +14,7 @@ export class ListContent<
 > implements UseCase<ListContentParams, Paginated<TModel>>
 {
   constructor(
-    private readonly repository: ContentRepository<TModel, TCreate, TUpdate>
+    private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
   ) {}
 
   execute(params: ListContentParams): Promise<Paginated<TModel>> {
@@ -30,7 +30,7 @@ export class GetContentById<
 {
   constructor(
     private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
-    private readonly entityName: string
+    private readonly entityName: string,
   ) {}
 
   async execute(id: string): Promise<TModel> {
@@ -50,12 +50,16 @@ export class GetPublishedContentBySlug<
 {
   constructor(
     private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
-    private readonly entityName: string
+    private readonly entityName: string,
   ) {}
 
   async execute(slug: string): Promise<TModel> {
     const found = await this.repository.findBySlug(slug);
-    if (!found || !found.isPublished) {
+    if (
+      !found ||
+      !found.isPublished ||
+      (found.publishedAt && found.publishedAt.getTime() > Date.now())
+    ) {
       throw new EntityNotFoundError(this.entityName, slug);
     }
     return found;
@@ -70,7 +74,7 @@ export class CreateContent<
 {
   constructor(
     private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
-    private readonly entityName: string
+    private readonly entityName: string,
   ) {}
 
   async execute(input: TCreate): Promise<TModel> {
@@ -94,7 +98,7 @@ export class UpdateContent<
 {
   constructor(
     private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
-    private readonly entityName: string
+    private readonly entityName: string,
   ) {}
 
   async execute({ id, data }: UpdateContentRequest<TUpdate>): Promise<TModel> {
@@ -124,7 +128,7 @@ export class DeleteContent<
 {
   constructor(
     private readonly repository: ContentRepository<TModel, TCreate, TUpdate>,
-    private readonly entityName: string
+    private readonly entityName: string,
   ) {}
 
   async execute(id: string): Promise<void> {

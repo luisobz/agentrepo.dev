@@ -55,10 +55,10 @@ export default async function BlogPage() {
               )}
               <article className="p-6 sm:p-8">
                 <time
-                  dateTime={post.createdAt.toISOString()}
+                  dateTime={(post.publishedAt ?? post.createdAt).toISOString()}
                   className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--color-text-muted)]"
                 >
-                  {formatDate(post.createdAt)}
+                  {formatDate(post.publishedAt ?? post.createdAt)}
                 </time>
                 <h2 className="mt-2 text-xl font-semibold leading-snug text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-brand-garnet)] sm:text-2xl">
                   {post.title}

@@ -27,6 +27,21 @@ import { ViewSwitch, type FormView } from '../preview/view-switch';
 
 type BlogPost = RouterOutputs['blogPosts']['admin']['byId'];
 
+function toDateTimeLocal(value?: Date | string | null): string {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function fromDateTimeLocal(value: string): Date | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 export function BlogPostForm({ post }: { post?: BlogPost }) {
   const [relatedLinks, setRelatedLinks] = useState<ContentRelatedLink[]>(
     post?.relatedLinks ?? [],
@@ -45,6 +60,7 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
     excerpt: post?.excerpt ?? '',
     headerImageUrl: post?.headerImageUrl ?? '',
     isPublished: post?.isPublished ?? false,
+    publishedAt: toDateTimeLocal(post?.publishedAt),
     content: post?.content ?? '',
   });
 
@@ -85,6 +101,7 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
       translations: languages.translations,
       relatedLinks,
       excerpt: values.excerpt.trim() ? values.excerpt.trim() : null,
+      publishedAt: fromDateTimeLocal(values.publishedAt),
       headerImageUrl: values.headerImageUrl.trim() || null,
     });
     if (!parsed.success) {
@@ -190,23 +207,42 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
             }
           />
         </FormField>
-        <FormField label="Status" htmlFor="isPublished">
-          <label className="flex items-center gap-2 py-[10px] text-sm text-[var(--color-text-secondary)]">
-            <input
-              id="isPublished"
-              type="checkbox"
-              checked={values.isPublished}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <FormField label="Status" htmlFor="isPublished">
+            <label className="flex items-center gap-2 py-[10px] text-sm text-[var(--color-text-secondary)]">
+              <input
+                id="isPublished"
+                type="checkbox"
+                checked={values.isPublished}
+                onChange={(event) =>
+                  setValues((prev) => ({
+                    ...prev,
+                    isPublished: event.target.checked,
+                  }))
+                }
+                className="h-4 w-4 accent-[var(--color-brand-garnet)]"
+              />
+              Published
+            </label>
+          </FormField>
+          <FormField
+            label="Schedule publish date (optional)"
+            htmlFor="publishedAt"
+            hint="Leave empty to publish immediately when Published is checked, or pick a future date/time."
+          >
+            <Input
+              id="publishedAt"
+              type="datetime-local"
+              value={values.publishedAt}
               onChange={(event) =>
                 setValues((prev) => ({
                   ...prev,
-                  isPublished: event.target.checked,
+                  publishedAt: event.target.value,
                 }))
               }
-              className="h-4 w-4 accent-[var(--color-brand-garnet)]"
             />
-            Published
-          </label>
-        </FormField>
+          </FormField>
+        </div>
         <LazyReadFields
           summary={values.lazyReadSummary}
           points={values.lazyReadPoints}

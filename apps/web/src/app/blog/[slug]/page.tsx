@@ -44,7 +44,7 @@ export async function generateMetadata({
       title: post.title,
       description,
       type: 'article',
-      publishedTime: post.createdAt.toISOString(),
+      publishedTime: (post.publishedAt ?? post.createdAt).toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
       url: localizedHref(`/blog/${post.slug}`, locale),
     },

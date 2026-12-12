@@ -36,10 +36,10 @@ export function BlogArticle({
 
       <header className="mb-4 mt-8">
         <time
-          dateTime={post.createdAt.toISOString()}
+          dateTime={(post.publishedAt ?? post.createdAt).toISOString()}
           className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--color-text-muted)]"
         >
-          {formatDate(post.createdAt, locale)}
+          {formatDate(post.publishedAt ?? post.createdAt, locale)}
         </time>
         <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           {post.title}

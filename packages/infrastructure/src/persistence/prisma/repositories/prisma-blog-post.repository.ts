@@ -161,7 +161,7 @@ export class PrismaBlogPostRepository implements BlogPostRepository {
         }),
       ]);
       if (otherPost > 0 || otherAlias > 0) {
-        throw new SlugAlreadyInUseError(slug);
+        throw new SlugAlreadyInUseError('BlogPost', slug);
       }
     }
 

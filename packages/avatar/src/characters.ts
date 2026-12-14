@@ -6,6 +6,7 @@ export const AVATAR_CHARACTERS = [
   'publisher',
   'cloud',
   'trending',
+  'architect',
 ] as const;
 export type AvatarCharacterId = (typeof AVATAR_CHARACTERS)[number];
 export function characterSheet(

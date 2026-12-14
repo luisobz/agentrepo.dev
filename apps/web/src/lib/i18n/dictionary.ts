@@ -22,6 +22,11 @@ export const webDictionary = {
     en: 'Review capacity, costs and reliability together.',
     es: 'Revisa capacidad, costes y disponibilidad en conjunto.',
   },
+  'characters.architect.label': { en: 'AI & Agents', es: 'IA y Agentes' },
+  'characters.architect.message': {
+    en: 'Match the right model, retrieval strategy and context window to the task.',
+    es: 'Elige el modelo, la recuperación y la ventana de contexto adecuados para cada tarea.',
+  },
   'characters.trending.label': { en: 'Trending', es: 'Tendencias' },
   'characters.trending.message': {
     en: 'Explore this week’s activity.',

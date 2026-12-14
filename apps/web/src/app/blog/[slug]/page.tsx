@@ -1,10 +1,10 @@
 import { ContentPopularity } from '../../../components/content-popularity';
-import { localizedAlternates } from '../../../lib/seo/localized-metadata';
+import { localizedBlogAlternates } from '../../../lib/seo/localized-metadata';
 import { localizedHref } from '../../../lib/i18n/routing';
 import { BlogArticle } from '../../../components/blog/blog-article';
 import { getServerLocale } from '../../../lib/i18n/server';
 import { SHARE_IMAGE } from '../../../lib/seo/public-site';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPublishedPostBySlug } from '../../../lib/blog';
 
@@ -34,10 +34,14 @@ export async function generateMetadata({
   }
 
   const description = buildDescription(post.excerpt, post.content);
+  const localizedSlugs = post.localizedSlugs ?? {
+    es: post.slug,
+    en: post.slug,
+  };
   return {
     title: `${post.title} | AgentRepo.dev Blog`,
     description,
-    alternates: localizedAlternates(`/blog/${slug}`, locale),
+    alternates: localizedBlogAlternates(localizedSlugs, locale),
     openGraph: {
       images: [SHARE_IMAGE],
       locale: locale === 'es' ? 'es_ES' : 'en_US',
@@ -63,13 +67,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   if (!post) {
     notFound();
   }
+  if (post.slug !== slug) {
+    permanentRedirect(localizedHref(`/blog/${post.slug}`, locale));
+  }
 
   return (
     <BlogArticle
       post={post}
       locale={locale}
       trending={
-        <ContentPopularity kind="blog" slug={post.slug} locale={locale} />
+        <ContentPopularity
+          kind="blog"
+          slug={post.baseSlug ?? post.slug}
+          locale={locale}
+        />
       }
     />
   );

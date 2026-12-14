@@ -58,3 +58,42 @@ it('filters out future-scheduled posts when listing published posts only', async
     }),
   );
 });
+
+it('resolves blog posts via localized slug aliases in findBySlug', async () => {
+  const findUniquePost = vi.fn(async () => null);
+  const findUniqueAlias = vi.fn(async () => ({
+    slug: 'extraction-models',
+    post: {
+      id: 'post-1',
+      slug: 'modelos-extraccion',
+      title: 'Modelos',
+      excerpt: null,
+      content: 'Body',
+      isPublished: true,
+      publishedAt: null,
+      headerImageUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      sourceLocale: 'es',
+      translations: { en: { slug: 'extraction-models', title: 'Models', content: 'Body' } },
+      relatedLinks: [],
+      lazyRead: null,
+      author: { name: 'Luis' },
+    },
+  }));
+  const repository = new PrismaBlogPostRepository({
+    blogPost: { findUnique: findUniquePost },
+    blogPostSlug: { findUnique: findUniqueAlias },
+  } as unknown as PrismaClient);
+
+  const found = await repository.findBySlug('extraction-models');
+
+  expect(findUniquePost).toHaveBeenCalledWith(
+    expect.objectContaining({ where: { slug: 'extraction-models' } }),
+  );
+  expect(findUniqueAlias).toHaveBeenCalledWith(
+    expect.objectContaining({ where: { slug: 'extraction-models' } }),
+  );
+  expect(found?.id).toBe('post-1');
+  expect(found?.translations?.en?.slug).toBe('extraction-models');
+});

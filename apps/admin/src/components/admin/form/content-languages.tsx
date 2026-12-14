@@ -61,6 +61,9 @@ export function ContentLanguages({
     label: string;
     markdown?: boolean;
   }[] = [
+    ...(kind === 'blog'
+      ? [{ key: 'slug' as const, label: 'Slug (optional / opcional)' }]
+      : []),
     { key: 'title', label: 'Title / Título' },
     kind === 'skill'
       ? { key: 'description', label: 'Description / Descripción' }

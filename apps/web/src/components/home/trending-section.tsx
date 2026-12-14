@@ -59,56 +59,37 @@ export async function TrendingSection({
       } // A removed entry must not break the catalogue.
     }),
   );
+  const visibleEntries = entries.filter(
+    (entry): entry is LatestEntry => entry !== null,
+  );
+  if (visibleEntries.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id={kind ? `${kind}-trending` : 'trending'}
       aria-labelledby={kind ? `${kind}-trending-heading` : 'trending-heading'}
       className="my-8 border-t border-[var(--color-border-soft)] pt-6"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <h2
           id={kind ? `${kind}-trending-heading` : 'trending-heading'}
-          className="text-2xl font-semibold"
+          className="text-2xl font-semibold tracking-tight"
         >
           {locale === 'es' ? 'Tendencias' : 'Trending'}
         </h2>
         <TrendingIndicator locale={locale} />
       </div>
-      <p className="mb-5 max-w-2xl text-sm text-[var(--color-text-secondary)]">
-        {locale === 'es'
-          ? 'Actividad de los últimos siete días: lecturas y descargas registradas.'
-          : 'Activity over the last seven days: recorded reads and downloads.'}
-      </p>
-      {entries.some(Boolean) ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {entries.map(
-            (entry) =>
-              entry && (
-                <ContentFeedCard
-                  key={`${entry.kind}:${entry.id}`}
-                  entry={entry}
-                  premiumLabel="Premium"
-                />
-              ),
-          )}
-        </div>
-      ) : (
-        <p className="text-sm text-[var(--color-text-muted)]">
-          {locale === 'es'
-            ? 'Todavía no hay actividad suficiente para destacar contenido.'
-            : 'There is not enough activity to highlight content yet.'}
-        </p>
-      )}
-      <details className="mt-4 text-xs text-[var(--color-text-muted)]">
-        <summary className="cursor-pointer">
-          {locale === 'es' ? 'Cómo se calcula' : 'How it is calculated'}
-        </summary>
-        <p className="mt-2">
-          {locale === 'es'
-            ? 'Una lectura suma un punto y una descarga, tres. Se requieren al menos tres acciones en siete días. Son señales de interés, no personas únicas ni una medida de calidad.'
-            : 'A read adds one point and a download adds three. At least three actions in seven days are required. These are interest signals, not unique people or a quality rating.'}
-        </p>
-      </details>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleEntries.map((entry) => (
+          <ContentFeedCard
+            key={`${entry.kind}:${entry.id}`}
+            entry={entry}
+            premiumLabel="Premium"
+          />
+        ))}
+      </div>
     </section>
   );
 }

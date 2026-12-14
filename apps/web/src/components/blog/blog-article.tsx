@@ -50,7 +50,7 @@ export function BlogArticle({
           </p>
         )}
       </header>
-      <AvatarContentScene kind="blog" slug={post.slug} />
+      <AvatarContentScene kind="blog" slug={post.baseSlug ?? post.slug} />
       {trending}
       <LazyRead
         {...reading}

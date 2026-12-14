@@ -45,8 +45,30 @@ export function blogPostDisplayDate(
   return post.publishedAt ?? post.createdAt;
 }
 
+export function canonicalBlogSlug(
+  post: Pick<BlogPost, 'slug' | 'sourceLocale' | 'translations'>,
+  locale?: ContentLocale,
+): string {
+  const sourceLocale = post.sourceLocale ?? 'en';
+  if (locale && locale !== sourceLocale) {
+    const translatedSlug = post.translations?.[locale]?.slug?.trim();
+    if (translatedSlug) return translatedSlug;
+  }
+  return post.slug;
+}
+
+export function blogLocalizedSlugs(
+  post: Pick<BlogPost, 'slug' | 'sourceLocale' | 'translations'>,
+): Record<ContentLocale, string> {
+  return {
+    en: canonicalBlogSlug(post, 'en'),
+    es: canonicalBlogSlug(post, 'es'),
+  };
+}
+
 export function localizeBlogPost<
   T extends LocalizedContent & {
+    slug: string;
     lazyRead?: ReadingSummary | null;
     content: string;
   },
@@ -56,5 +78,13 @@ export function localizeBlogPost<
     localized.contentLocale === (post.sourceLocale ?? 'en')
       ? post.lazyRead
       : post.translations?.[localized.contentLocale]?.lazyRead;
-  return { ...localized, lazyRead: lazyRead ?? null };
+  const localizedSlugs = blogLocalizedSlugs(post);
+  const slug = locale ? localizedSlugs[locale] : post.slug;
+  return {
+    ...localized,
+    slug,
+    baseSlug: post.slug,
+    localizedSlugs,
+    lazyRead: lazyRead ?? null,
+  };
 }

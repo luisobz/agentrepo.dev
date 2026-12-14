@@ -7,6 +7,7 @@ export type ContentLocale = (typeof CONTENT_LOCALES)[number];
 /** Translatable prose; executable files and identifiers stay in the source. */
 export type ContentTranslation = {
   lazyRead?: ReadingSummary | null;
+  slug?: string;
   title?: string;
   description?: string;
   shortDescription?: string;
@@ -37,6 +38,7 @@ export function contentTranslationsFromJson(
   if (!isRecord(value)) return {};
   const result: ContentTranslations = {};
   const fields = [
+    'slug',
     'title',
     'description',
     'shortDescription',
@@ -115,6 +117,7 @@ export function localizeContent<
     Object.entries(translation ?? {}).filter(
       ([key, value]) =>
         key !== 'files' &&
+        key !== 'slug' &&
         typeof value === 'string' &&
         Object.hasOwn(source, key),
     ),

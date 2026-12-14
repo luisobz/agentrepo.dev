@@ -158,6 +158,7 @@ export const readingSummarySchema = z
 const proseTranslationSchema = z
   .object({
     lazyRead: readingSummarySchema.nullable().optional(),
+    slug: slugSchema.optional(),
     title: z.string().trim().min(1).max(200).optional(),
     description: z.string().max(500).optional(),
     shortDescription: z.string().max(500).optional(),
@@ -210,7 +211,7 @@ const agentTranslationsSchema = translatedLocales(
 );
 const blogTranslationsSchema = translatedLocales(
   proseTranslationSchema
-    .pick({ title: true, excerpt: true, content: true, lazyRead: true })
+    .pick({ slug: true, title: true, excerpt: true, content: true, lazyRead: true })
     .required({ title: true, content: true }),
 );
 

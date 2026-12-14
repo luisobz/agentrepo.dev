@@ -181,12 +181,25 @@ model BlogPost {
 
   // Generated full-text vector (title + excerpt + content).
   searchVector Unsupported("tsvector")?
+  slugAliases  BlogPostSlug[]
 
   @@index([isPublished, publishedAt])
   @@index([searchVector], type: Gin)
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([excerpt(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model BlogPostSlug {
+  slug        String   @id
+  postId      String
+  locale      String?
+  isCanonical Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  post        BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([postId, locale, isCanonical])
 }
 
 // ─── Identity & access (Supabase Auth is the identity provider) ───

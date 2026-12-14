@@ -1,4 +1,7 @@
-import { localizedAlternates } from '../lib/seo/localized-metadata';
+import {
+  localizedAlternates,
+  localizedBlogAlternates,
+} from '../lib/seo/localized-metadata';
 import { localizedHref, isLocalizedPage } from '../lib/i18n/routing';
 import { LOCALES } from '@agentrepo/ui';
 import type { MetadataRoute } from 'next';
@@ -46,21 +49,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getPublishedAgents(),
       getPublishedPosts(),
     ]);
-    return localizeEntries([
-      ...staticEntries,
-      ...skills.map((skill) => ({
-        url: `${SITE_URL}/skills/${skill.slug}/${skill.version}`,
-        lastModified: skill.updatedAt,
-      })),
-      ...agents.map((agent) => ({
-        url: `${SITE_URL}/agents/${agent.slug}`,
-        lastModified: agent.updatedAt,
-      })),
-      ...posts.map((post) => ({
-        url: `${SITE_URL}/blog/${post.slug}`,
-        lastModified: post.updatedAt,
-      })),
-    ]);
+    const blogEntries: MetadataRoute.Sitemap = posts.flatMap((post) =>
+      LOCALES.map((locale) => {
+        const slugs = post.localizedSlugs ?? { es: post.slug, en: post.slug };
+        const alternates = localizedBlogAlternates(slugs, locale);
+        return {
+          url: alternates.canonical,
+          lastModified: post.updatedAt,
+          alternates: { languages: alternates.languages },
+        };
+      }),
+    );
+
+    return [
+      ...localizeEntries([
+        ...staticEntries,
+        ...skills.map((skill) => ({
+          url: `${SITE_URL}/skills/${skill.slug}/${skill.version}`,
+          lastModified: skill.updatedAt,
+        })),
+        ...agents.map((agent) => ({
+          url: `${SITE_URL}/agents/${agent.slug}`,
+          lastModified: agent.updatedAt,
+        })),
+      ]),
+      ...blogEntries,
+    ];
   } catch {
     // The API may be unreachable (e.g. build time); static routes still ship.
     return localizeEntries(staticEntries);

@@ -68,7 +68,7 @@ export function blogLocalizedSlugs(
 
 export function localizeBlogPost<
   T extends LocalizedContent & {
-    slug: string;
+    slug?: string;
     lazyRead?: ReadingSummary | null;
     content: string;
   },
@@ -78,12 +78,13 @@ export function localizeBlogPost<
     localized.contentLocale === (post.sourceLocale ?? 'en')
       ? post.lazyRead
       : post.translations?.[localized.contentLocale]?.lazyRead;
-  const localizedSlugs = blogLocalizedSlugs(post);
-  const slug = locale ? localizedSlugs[locale] : post.slug;
+  const baseSlug = post.slug ?? '';
+  const localizedSlugs = blogLocalizedSlugs({ ...post, slug: baseSlug });
+  const slug = locale ? localizedSlugs[locale] : baseSlug;
   return {
     ...localized,
     slug,
-    baseSlug: post.slug,
+    baseSlug,
     localizedSlugs,
     lazyRead: lazyRead ?? null,
   };

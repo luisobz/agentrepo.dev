@@ -3,7 +3,7 @@ import { localizedBlogAlternates } from '../../../lib/seo/localized-metadata';
 import { localizedHref } from '../../../lib/i18n/routing';
 import { BlogArticle } from '../../../components/blog/blog-article';
 import { getServerLocale } from '../../../lib/i18n/server';
-import { SHARE_IMAGE } from '../../../lib/seo/public-site';
+import { resolveShareImage } from '../../../lib/seo/public-site';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPublishedPostBySlug } from '../../../lib/blog';
@@ -38,12 +38,13 @@ export async function generateMetadata({
     es: post.slug,
     en: post.slug,
   };
+  const shareImage = resolveShareImage(post.headerImageUrl, post.title);
   return {
     title: `${post.title} | AgentRepo.dev Blog`,
     description,
     alternates: localizedBlogAlternates(localizedSlugs, locale),
     openGraph: {
-      images: [SHARE_IMAGE],
+      images: [shareImage],
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       title: post.title,
       description,
@@ -56,6 +57,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: post.title,
       description,
+      images: [shareImage.url],
     },
   };
 }

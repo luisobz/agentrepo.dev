@@ -2,6 +2,7 @@
 
 import { Input } from '@agentrepo/ui';
 import { FormField } from './form-field';
+import { ImageUploadButton } from './image-upload-button';
 import { MonacoField } from './monaco-field';
 
 export interface PremiumFormValues {
@@ -57,9 +58,14 @@ export function premiumPayloadFrom(values: PremiumFormValues) {
 interface PremiumFieldsSectionProps {
   values: PremiumFormValues;
   onChange: (patch: Partial<PremiumFormValues>) => void;
+  mediaFolder?: 'skills' | 'agents';
 }
 
-export function PremiumFieldsSection({ values, onChange }: PremiumFieldsSectionProps) {
+export function PremiumFieldsSection({
+  values,
+  onChange,
+  mediaFolder = 'skills',
+}: PremiumFieldsSectionProps) {
   return (
     <div className="flex flex-col gap-5 rounded-md border border-[var(--color-border-soft)] bg-[var(--color-bg-surface)]/40 p-5">
       <FormField
@@ -67,13 +73,19 @@ export function PremiumFieldsSection({ values, onChange }: PremiumFieldsSectionP
         htmlFor="headerImageUrl"
         hint="Leave empty to use the generated cover template"
       >
-        <Input
-          id="headerImageUrl"
-          type="url"
-          placeholder="https://…"
-          value={values.headerImageUrl}
-          onChange={(event) => onChange({ headerImageUrl: event.target.value })}
-        />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <Input
+            id="headerImageUrl"
+            type="url"
+            placeholder="https://…"
+            value={values.headerImageUrl}
+            onChange={(event) => onChange({ headerImageUrl: event.target.value })}
+          />
+          <ImageUploadButton
+            folder={mediaFolder}
+            onUploaded={(url) => onChange({ headerImageUrl: url })}
+          />
+        </div>
       </FormField>
 
       <label className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">

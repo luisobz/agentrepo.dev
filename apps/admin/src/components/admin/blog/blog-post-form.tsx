@@ -18,6 +18,7 @@ import { slugify } from '../../../lib/slugify';
 import { trpc } from '../../utils/trpc';
 import { FormError } from '../form/form-error';
 import { FormField } from '../form/form-field';
+import { ImageUploadButton } from '../form/image-upload-button';
 import { MonacoField } from '../form/monaco-field';
 import {
   BlogDetailPreview,
@@ -194,18 +195,26 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
           htmlFor="headerImageUrl"
           hint="Leave empty to use the generated cover template"
         >
-          <Input
-            id="headerImageUrl"
-            type="url"
-            placeholder="https://…"
-            value={values.headerImageUrl}
-            onChange={(event) =>
-              setValues((prev) => ({
-                ...prev,
-                headerImageUrl: event.target.value,
-              }))
-            }
-          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+            <Input
+              id="headerImageUrl"
+              type="url"
+              placeholder="https://…"
+              value={values.headerImageUrl}
+              onChange={(event) =>
+                setValues((prev) => ({
+                  ...prev,
+                  headerImageUrl: event.target.value,
+                }))
+              }
+            />
+            <ImageUploadButton
+              folder="blog"
+              onUploaded={(url) =>
+                setValues((prev) => ({ ...prev, headerImageUrl: url }))
+              }
+            />
+          </div>
         </FormField>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField label="Status" htmlFor="isPublished">

@@ -38,6 +38,14 @@ export interface TRPCContext {
   globalSearch: UseCase<GlobalSearchParams, SearchHit[]>;
   portfolio: PortfolioUseCases;
   playground: PlaygroundUseCases;
+  mediaStorage?: {
+    uploadImage(input: {
+      folder: 'blog' | 'skills' | 'agents';
+      filename: string;
+      contentType: 'image/png' | 'image/jpeg' | 'image/webp';
+      bytes: Uint8Array;
+    }): Promise<{ key: string; url: string }>;
+  };
 }
 
 export const t = initTRPC.context<TRPCContext>().create({

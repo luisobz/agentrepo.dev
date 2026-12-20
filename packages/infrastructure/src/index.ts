@@ -23,3 +23,4 @@ export * from './auth/supabase/supabase-contributor-verifier';
 export * from './persistence/prisma/repositories/prisma-contributor.repository';
 export * from './persistence/prisma/repositories/prisma-private-skill.repository';
 export * from './persistence/prisma/repositories/prisma-popularity.repository';
+export * from './media/r2-media-storage.service';

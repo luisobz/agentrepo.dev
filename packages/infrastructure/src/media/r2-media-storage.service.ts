@@ -50,14 +50,29 @@ function sha256Hex(data: Uint8Array | string): string {
 }
 
 function sanitizeBaseName(filename: string): string {
-  const withoutExt = filename.replace(/\.[^/.]+$/, '');
-  const slug = withoutExt
+  const dot = filename.lastIndexOf('.');
+  const withoutExt = dot > 0 ? filename.slice(0, dot) : filename;
+  const normalized = withoutExt
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
+    .replace(/[\u0300-\u036f]/g, '');
+  let slug = '';
+  let prevDash = false;
+  for (const ch of normalized) {
+    const isAlphaNum =
+      (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9');
+    if (isAlphaNum) {
+      slug += ch;
+      prevDash = false;
+    } else if (slug.length > 0 && !prevDash) {
+      slug += '-';
+      prevDash = true;
+    }
+    if (slug.length >= 60) break;
+  }
+  while (slug.endsWith('-')) {
+    slug = slug.slice(0, -1);
+  }
   return slug || 'image';
 }
 
@@ -102,7 +117,11 @@ export class R2MediaStorageService {
     private readonly fetchImpl: typeof fetch = fetch,
   ) {
     this.host = `${config.accountId}.r2.cloudflarestorage.com`;
-    this.publicBase = config.publicUrl.replace(/\/+$/, '');
+    let base = config.publicUrl;
+    while (base.endsWith('/')) {
+      base = base.slice(0, -1);
+    }
+    this.publicBase = base;
   }
 
   async uploadImage(input: UploadImageInput): Promise<UploadedImage> {

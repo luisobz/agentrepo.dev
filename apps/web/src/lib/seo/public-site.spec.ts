@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isPublicPage } from './public-site';
+import { isPublicPage, resolveShareImage, SHARE_IMAGE } from './public-site';
 it.each([
   '/skills/private',
   '/skills/private/',
@@ -16,3 +16,24 @@ it.each(['/skills', '/skills/public-example'])(
 
 it('measures versioned public releases while excluding private skills', () =>
   expect(isPublicPage('/skills/writer/1.0.0')).toBe(true));
+
+it('uses valid HTTPS headerImageUrl for share metadata and falls back otherwise', () => {
+  expect(
+    resolveShareImage(
+      'https://agentrepo.dev/images/skills/anti-ai-slop.png',
+      'Anti AI Slop',
+    ),
+  ).toEqual({
+    url: 'https://agentrepo.dev/images/skills/anti-ai-slop.png',
+    width: 1200,
+    height: 675,
+    alt: 'Anti AI Slop',
+  });
+  expect(resolveShareImage('http://insecure.example/a.png')).toEqual(
+    SHARE_IMAGE,
+  );
+  expect(resolveShareImage('https://user:pass@agentrepo.dev/a.png')).toEqual(
+    SHARE_IMAGE,
+  );
+  expect(resolveShareImage(null)).toEqual(SHARE_IMAGE);
+});

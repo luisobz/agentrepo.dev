@@ -7,6 +7,32 @@ export const SHARE_IMAGE = {
   height: 672,
   alt: 'AgentRepo.dev: Discover, learn and build with AI skills and agents',
 };
+
+export function resolveShareImage(
+  headerImageUrl?: string | null,
+  alt?: string,
+) {
+  if (headerImageUrl) {
+    try {
+      const candidate = new URL(headerImageUrl);
+      if (
+        candidate.protocol === 'https:' &&
+        !candidate.username &&
+        !candidate.password
+      ) {
+        return {
+          url: candidate.href,
+          width: 1200,
+          height: 675,
+          alt: alt ?? SHARE_IMAGE.alt,
+        };
+      }
+    } catch {
+      /* Invalid URLs fall back to default share image. */
+    }
+  }
+  return SHARE_IMAGE;
+}
 export function isPublicPage(input: string): boolean {
   const { pathname: path } = splitLocalePath(input);
   if (path === '/skills/private' || path.startsWith('/skills/private/'))

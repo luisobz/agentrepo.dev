@@ -5,7 +5,7 @@ import { localizedAlternates } from '../../../lib/seo/localized-metadata';
 import { localizedHref } from '../../../lib/i18n/routing';
 import { ContentLanguage } from '../../../components/content-language';
 import { getServerLocale } from '../../../lib/i18n/server';
-import { SHARE_IMAGE } from '../../../lib/seo/public-site';
+import { resolveShareImage } from '../../../lib/seo/public-site';
 import { RelatedLinks } from '@agentrepo/ui';
 import Link from '../../../components/localized-link';
 import { notFound } from 'next/navigation';
@@ -41,17 +41,24 @@ export async function generateMetadata({
     return { title: 'Agent not found | AgentRepo.dev' };
   }
 
+  const shareImage = resolveShareImage(agent.headerImageUrl, agent.title);
   return {
     title: `${agent.title} | AgentRepo.dev Agents`,
     description: agent.shortDescription,
     alternates: localizedAlternates(`/agents/${slug}`, locale),
     openGraph: {
-      images: [SHARE_IMAGE],
+      images: [shareImage],
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       title: agent.title,
       description: agent.shortDescription,
       type: 'article',
       url: localizedHref(`/agents/${agent.slug}`, locale),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: agent.title,
+      description: agent.shortDescription,
+      images: [shareImage.url],
     },
   };
 }

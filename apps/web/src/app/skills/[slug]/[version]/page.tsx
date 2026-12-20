@@ -5,7 +5,7 @@ import { localizedAlternates } from '../../../../lib/seo/localized-metadata';
 import { localizedHref } from '../../../../lib/i18n/routing';
 import { ContentLanguage } from '../../../../components/content-language';
 import { getServerLocale } from '../../../../lib/i18n/server';
-import { SHARE_IMAGE } from '../../../../lib/seo/public-site';
+import { resolveShareImage } from '../../../../lib/seo/public-site';
 import { RelatedLinks } from '@agentrepo/ui';
 import Link from '../../../../components/localized-link';
 import { notFound } from 'next/navigation';
@@ -40,17 +40,24 @@ export async function generateMetadata({
   const description =
     skill.description ??
     `${skill.title}: ${locale === 'es' ? 'una skill reutilizable' : 'a reusable skill'}.`;
+  const shareImage = resolveShareImage(skill.headerImageUrl, skill.title);
   return {
     title: `${skill.title} v${version} | AgentRepo.dev Skills`,
     description,
     alternates: localizedAlternates(path, locale),
     openGraph: {
-      images: [SHARE_IMAGE],
+      images: [shareImage],
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       title: `${skill.title} v${version}`,
       description,
       type: 'article',
       url: localizedHref(path, locale),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${skill.title} v${version}`,
+      description,
+      images: [shareImage.url],
     },
   };
 }

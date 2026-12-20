@@ -53,6 +53,13 @@ export const envSchema = z.object({
   SPACEMAIL_PASS: z.string().default(''),
   CONTACT_FORM_NOTIFICATION_EMAIL: z.string().default('hola@luisbz.com'),
 
+  // Cloudflare R2 media storage (optional in dev; required for admin image uploads)
+  R2_ACCOUNT_ID: z.string().default(''),
+  R2_BUCKET: z.string().default(''),
+  R2_PUBLIC_URL: z.string().default(''),
+  R2_ACCESS_KEY_ID: z.string().default(''),
+  R2_SECRET_ACCESS_KEY: z.string().default(''),
+
 
   // Pesos de generación (coerción a número)
   TEMPLATE_DISTANCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.60),
@@ -158,6 +165,11 @@ export class BackendEnvironments {
   static get SPACEMAIL_USER() { return BackendEnvironments.env.SPACEMAIL_USER; }
   static get SPACEMAIL_PASS() { return BackendEnvironments.env.SPACEMAIL_PASS; }
   static get CONTACT_FORM_NOTIFICATION_EMAIL() { return BackendEnvironments.env.CONTACT_FORM_NOTIFICATION_EMAIL; }
+  static get R2_ACCOUNT_ID() { return BackendEnvironments.env.R2_ACCOUNT_ID; }
+  static get R2_BUCKET() { return BackendEnvironments.env.R2_BUCKET; }
+  static get R2_PUBLIC_URL() { return BackendEnvironments.env.R2_PUBLIC_URL; }
+  static get R2_ACCESS_KEY_ID() { return BackendEnvironments.env.R2_ACCESS_KEY_ID; }
+  static get R2_SECRET_ACCESS_KEY() { return BackendEnvironments.env.R2_SECRET_ACCESS_KEY; }
 
   static get TEMPLATE_DISTANCE_THRESHOLD() { return BackendEnvironments.env.TEMPLATE_DISTANCE_THRESHOLD; }
   static get KEYWORD_MIN_SIMILARITY() { return BackendEnvironments.env.KEYWORD_MIN_SIMILARITY; }

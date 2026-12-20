@@ -11,6 +11,7 @@ import { playgroundRouter } from './playground';
 import { searchRouter } from './search';
 import { skillsRouter } from './skills';
 import { privateSkillsRouter } from './private-skills';
+import { mediaRouter } from './media';
 
 import { popularityRouter } from './popularity';
 
@@ -37,6 +38,7 @@ export const appRouter = router({
   contact: contactRouter,
   creator: creatorRouter,
   playground: playgroundRouter,
+  media: mediaRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -31,6 +31,7 @@ import {
   StaticCodeValidator,
   SupabasePasswordAuthenticator,
   PrismaPrivateSkillRepository,
+  R2MediaStorageService,
 } from '@agentrepo/infrastructure';
 import {
   createSessionToken,
@@ -128,6 +129,21 @@ export function buildCreateContext(prisma: PrismaService) {
     },
   });
 
+  const mediaStorage =
+    BackendEnvironments.R2_ACCOUNT_ID &&
+    BackendEnvironments.R2_BUCKET &&
+    BackendEnvironments.R2_PUBLIC_URL &&
+    BackendEnvironments.R2_ACCESS_KEY_ID &&
+    BackendEnvironments.R2_SECRET_ACCESS_KEY
+      ? new R2MediaStorageService({
+          accountId: BackendEnvironments.R2_ACCOUNT_ID,
+          bucket: BackendEnvironments.R2_BUCKET,
+          publicUrl: BackendEnvironments.R2_PUBLIC_URL,
+          accessKeyId: BackendEnvironments.R2_ACCESS_KEY_ID,
+          secretAccessKey: BackendEnvironments.R2_SECRET_ACCESS_KEY,
+        })
+      : undefined;
+
   return async function createContext({
     req,
     res,
@@ -161,6 +177,7 @@ export function buildCreateContext(prisma: PrismaService) {
       globalSearch,
       portfolio,
       playground,
+      mediaStorage,
     };
   };
 }

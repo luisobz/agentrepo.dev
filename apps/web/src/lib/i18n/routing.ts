@@ -30,7 +30,7 @@ export function isLocalizedPage(path: string): boolean {
     path === '/' ||
     /^\/(skills|agents|blog)(\/[^/]+)?\/?$/.test(path) ||
     /^\/skills\/[^/]+\/[^/]+\/?$/.test(path) ||
-    /^\/(cli|privacy|terms)\/?$/.test(path)
+    /^\/(cli|loteria|privacy|terms)\/?$/.test(path)
   );
 }
 

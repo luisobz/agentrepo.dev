@@ -6,6 +6,30 @@ const { composePlugins, withNx } = require('@nx/next');
  **/
 const nextConfig = {
   output: 'standalone',
+  async redirects() {
+    return [
+      {
+        source: '/loteria',
+        destination: 'https://loteria.agentrepo.dev/',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|es)/loteria',
+        destination: 'https://loteria.agentrepo.dev/',
+        permanent: true,
+      },
+      {
+        source: '/api/loteria/mcp',
+        destination: 'https://loteria.agentrepo.dev/mcp',
+        permanent: true,
+      },
+      {
+        source: '/api/loteria/openapi.json',
+        destination: 'https://loteria.agentrepo.dev/openapi.json',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [{ source: '/:locale(en|es)/:path*', destination: '/:path*' }];
   },

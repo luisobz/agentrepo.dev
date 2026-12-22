@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import type { LotteryBatchResult } from '../../lib/loteria/engine';
+import { MuseConnectorPanel } from './muse-connector-panel';
 
 interface RowState {
   id: number;
@@ -315,6 +316,8 @@ export function LoteriaChecker({ locale }: { locale: 'es' | 'en' }) {
           </div>
         </section>
       )}
+
+      <MuseConnectorPanel locale={locale} rows={rows} />
     </div>
   );
 }

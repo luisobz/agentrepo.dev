@@ -42,7 +42,7 @@ export function isPublicPage(input: string): boolean {
     path === '/' ||
     /^\/skills\/[^/]+\/\d+\.\d+\.\d+\/?$/.test(path) ||
     /^\/(skills|agents|blog)(\/[^/]+)?\/?$/.test(path) ||
-    /^\/(cli|privacy|terms)\/?$/.test(path)
+    /^\/(cli|loteria|privacy|terms)\/?$/.test(path)
   );
 }
 const description =
